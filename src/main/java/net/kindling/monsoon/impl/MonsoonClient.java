@@ -5,6 +5,7 @@ import foundry.veil.platform.VeilEventPlatform;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
@@ -15,10 +16,12 @@ import net.kindling.monsoon.impl.client.event.CurrencyReadoutEvent;
 import net.kindling.monsoon.impl.client.event.FlashlightEvents;
 import net.kindling.monsoon.impl.client.event.HeldItemDisplayHudEvent;
 import net.kindling.monsoon.impl.client.info.BlockInfoOverlay;
+import net.kindling.monsoon.impl.client.info.provider.BigSignInfoProvider;
 import net.kindling.monsoon.impl.event.KeyInputHandler;
 import net.kindling.monsoon.impl.game.util.GameUtils;
 import net.kindling.monsoon.impl.index.*;
 import net.kindling.monsoon.impl.index.client.MonsoonModelLayers;
+import net.kindling.monsoon.impl.networking.AirshipSyncRotationPayload;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
@@ -49,12 +52,14 @@ public class MonsoonClient implements ClientModInitializer {
     }
 
     private void initBlockInfo() {
-        //BlockInfoOverlay.registerProvider(new SwitchInfoProvider());
+        BlockInfoOverlay.registerProvider(new BigSignInfoProvider());
     }
 
     private void initNetworking() {
         MonsoonNetworking.registerS2CPackets();
         MonsoonNetworking.registerC2SPackets();
+
+        ClientPlayNetworking.registerGlobalReceiver(AirshipSyncRotationPayload.ID, new AirshipSyncRotationPayload.Receiver());
     }
 
     private void initEvents() {

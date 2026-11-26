@@ -6,17 +6,13 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.*;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -251,10 +247,15 @@ public final class BlockInfoOverlay {
         BlockState state = world.getBlockState(pos);
         for (BlockInfoProvider provider : BLOCK_PROVIDERS) {
             List<InfoSection> sections = provider.describe(world, pos, state, hit);
-            if (!sections.isEmpty()) {
+            if (sections.isEmpty()) continue;
+
+            BlockBox group = provider.getGroup(world, pos, state);
+            if (group != null) {
+                drawGroupedPanel(context, minecraft, pos, state, provider, sections, group);
+            } else {
                 drawWorldPanel(context, minecraft, pos, state, provider, sections, true, TOOLTIP_PALETTE);
-                return;
             }
+            return;
         }
     }
 
@@ -431,6 +432,21 @@ public final class BlockInfoOverlay {
         context.fill(0, 0, width, height, background);
     }
 
+    private static void drawGroupedPanel(DrawContext context, MinecraftClient minecraft, BlockPos pos, BlockState state, BlockInfoProvider provider, List<InfoSection> sections, BlockBox group) {
+        double cx = (group.getMinX() + group.getMaxX() + 1) / 2.0;
+        double cz = (group.getMinZ() + group.getMaxZ() + 1) / 2.0;
+        double top = group.getMaxY() + 1 + TOP_LIFT;
+        double midY = (group.getMinY() + group.getMaxY() + 1) / 2.0;
+
+        Vec3d above = new Vec3d(cx, top, cz);
+        Vec3d center = new Vec3d(cx, midY, cz);
+        Vec3d side = center.add(cameraRight(minecraft).multiply(SIDE_SHIFT));
+
+        Object key = BlockPos.asLong(group.getMinX(), group.getMinY(), group.getMinZ());
+
+        drawPanel(context, minecraft, key, above, side, sections, true, TOOLTIP_PALETTE,
+                () -> provider.beforeBackground(minecraft.world, pos, state));
+    }
 
     private static @Nullable Point project(MinecraftClient minecraft, DrawContext context, Vec3d world) {
         if (minecraft.player == null) {
