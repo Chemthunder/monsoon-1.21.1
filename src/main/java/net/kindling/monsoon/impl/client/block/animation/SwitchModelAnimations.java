@@ -1,6 +1,6 @@
-package net.kindling.monsoon.impl.client.block.animation;// Save this class in your mod and generate all required imports
+package net.kindling.monsoon.impl.client.block.animation;
 
-import net.acoyt.acornlib.api.client.Interpolations;
+import net.kindling.monsoon.impl.client.Interpolations;
 import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.AnimationHelper;
 import net.minecraft.client.render.entity.animation.Keyframe;

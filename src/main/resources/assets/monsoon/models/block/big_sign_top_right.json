@@ -1,0 +1,8 @@
+{
+    "parent": "monsoon:block/cube_horizontal",
+    "textures": {
+        "#side": "monsoon:block/big_sign_side",
+        "#front": "monsoon:block/big_sign_top_right",
+        "#back": "monsoon:block/big_sign_back"
+    }
+}
