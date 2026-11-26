@@ -23,10 +23,14 @@ public class MonsoonToolItem extends Item implements ColorableItem {
     }
 
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        if (stack.getOrDefault(MonsoonDataComponents.REPAIRED, false)) {
-            tooltip.add(Text.translatable(this.fixedKey).withColor(startColor(stack)));
-        } else {
-            tooltip.add(Text.translatable(this.brokenKey).withColor(startColor(stack)));
+        boolean isRepaired = stack.getOrDefault(MonsoonDataComponents.REPAIRED, false);
+        String translationKey = isRepaired ? this.fixedKey : this.brokenKey;
+
+        int color = startColor(stack);
+        String[] lines = Text.translatable(translationKey).getString().split("\n");
+
+        for (String line : lines) {
+            tooltip.add(Text.literal(line).withColor(color));
         }
 
         super.appendTooltip(stack, context, tooltip, type);

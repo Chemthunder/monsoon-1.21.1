@@ -1,0 +1,11 @@
+{
+  "count": 30,
+  "emitter_settings": {
+    "shape": "monsoon:black_hole",
+    "particle_settings": "monsoon:black_hole"
+  },
+  "particle_data": "monsoon:black_hole",
+  "max_lifetime": 2000,
+  "loop": true,
+  "rate": 1
+}

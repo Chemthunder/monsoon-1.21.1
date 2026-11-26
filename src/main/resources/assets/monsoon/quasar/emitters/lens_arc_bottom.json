@@ -1,0 +1,11 @@
+{
+    "count": 3,
+    "emitter_settings": {
+        "shape": "monsoon:lens_arc",
+        "particle_settings": "monsoon:black_hole"
+    },
+    "particle_data": "monsoon:lens_arc_data",
+    "max_lifetime": 100000,
+    "loop": true,
+    "rate": 1
+}

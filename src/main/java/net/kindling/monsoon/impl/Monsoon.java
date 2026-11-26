@@ -5,6 +5,8 @@ import net.acoyt.acornlib.api.ALib;
 import net.fabricmc.api.ModInitializer;
 import net.kindling.monsoon.compat.MonsoonConfig;
 import net.kindling.monsoon.impl.index.*;
+import net.kindling.monsoon.impl.module.AccretionDiscModuleData;
+import net.kindling.monsoon.impl.module.AccretionDiscModuleRegistration;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +33,7 @@ public class Monsoon implements ModInitializer {
         MonsoonNetworking.registerC2SPackets();
 
         /* Events */
+        AccretionDiscModuleRegistration.init();
 
         LOGGER.info("Monsoons are brewing...");
     }

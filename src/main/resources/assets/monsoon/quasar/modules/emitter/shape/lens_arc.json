@@ -1,0 +1,6 @@
+{
+    "shape": "veil:torus",
+    "dimensions": [40.0, 1.0, 10.0],
+    "rotation": [90.0, 0.0, 0.0],
+    "from_surface": true
+}

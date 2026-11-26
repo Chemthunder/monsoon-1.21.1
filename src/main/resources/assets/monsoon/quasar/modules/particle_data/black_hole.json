@@ -1,0 +1,44 @@
+{
+  "render_style": "veil:cube",
+  "modules": [
+    {
+      "fullbright": true,
+      "module": "veil:lightmap"
+    },
+    {
+      "module": "monsoon:accretion_disc",
+      "orbit_speed": 0.4,
+      "orbit_response": 1.0,
+      "inward_strength": 0.004,
+      "vertical_strength": 0.0,
+      "vertical_damping": 1.0,
+      "range": 100.0,
+      "strength": 1.0
+    },
+    {
+      "module": "veil:color",
+      "gradient": {
+        "rgb_points": [
+          { "percent": 0.0, "color": "0xFF4500" },
+          { "percent": 0.5, "color": "0xFF0000" },
+          { "percent": 1.0, "color": "0x220000" }
+        ],
+        "alpha_points": [
+          { "percent": 0.0, "alpha": 1.0 },
+          { "percent": 1.0, "alpha": 0.0 }
+        ]
+      },
+      "interpolant": "q.agePercent"
+    },
+    {
+      "module": "veil:trail",
+      "settings": [
+        {
+          "trailPointModifier": 1.0,
+          "trailColor": [1.0, 0.3, 0.0, 1.0],
+          "trailWidthModifier": 1.2
+        }
+      ]
+    }
+  ]
+}

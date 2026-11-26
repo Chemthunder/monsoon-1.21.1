@@ -1,0 +1,16 @@
+{
+  "initial_rotation_variation": [
+    360.0,
+    360.0,
+    360.0
+  ],
+  "random_size": true,
+  "random_initial_direction": true,
+  "random_initial_rotation": true,
+  "particle_size_variation": 0.0,
+  "particle_lifetime": 60,
+  "particle_lifetime_variation": 0.0,
+  "particle_speed": 0.1,
+  "particle_speed_variation": 0.0,
+  "base_particle_size": 0.1
+}

@@ -2,6 +2,7 @@ package net.kindling.monsoon.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.kindling.monsoon.impl.Monsoon;
 import net.kindling.monsoon.impl.game.util.GameUtils;
 import net.minecraft.client.MinecraftClient;
@@ -23,6 +24,14 @@ public abstract class WorldRendererMixin {
     private void monsoon$clouds(MatrixStack matrices, Matrix4f matrix4f, Matrix4f matrix4f2, float tickDelta, double cameraX, double cameraY, double cameraZ, CallbackInfo ci) {
         if (GameUtils.isInWasteland(MinecraftClient.getInstance().player)) {
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderSky", at = @At("HEAD"))
+    private void monsoon$removeHorizonFog(CallbackInfo ci) {
+        if (GameUtils.isInWasteland(MinecraftClient.getInstance().player)) {
+            RenderSystem.setShaderFogStart(1000.0F);
+            RenderSystem.setShaderFogEnd(1000.0F);
         }
     }
 

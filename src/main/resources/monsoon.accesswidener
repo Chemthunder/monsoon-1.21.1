@@ -1,6 +1,9 @@
 accessWidener v2 named
 
 accessible field net/minecraft/util/math/DirectionTransformation axisTransformation Lnet/minecraft/util/math/AxisTransformation;
+accessible field net/minecraft/client/gui/LogoDrawer ignoreAlpha Z
+
+accessible method net/minecraft/client/gui/screen/TitleScreen renderPanoramaBackground (Lnet/minecraft/client/gui/DrawContext;F)V
 
 accessible class net/minecraft/util/shape/SimpleVoxelShape
 accessible class net/minecraft/util/shape/ArrayVoxelShape
