@@ -1,5 +1,8 @@
 package net.kindling.monsoon.impl.entity;
 
+import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.quasar.particle.ParticleEmitter;
+import foundry.veil.api.quasar.particle.ParticleSystemManager;
 import net.kindling.monsoon.api.multipart.MultipartEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -18,9 +21,14 @@ import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AirshipEntity extends Entity implements MultipartEntity {
     public static final TrackedData<Boolean> CRASHED = DataTracker.registerData(AirshipEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -28,6 +36,19 @@ public class AirshipEntity extends Entity implements MultipartEntity {
 
     public static final TrackedData<Float> ROTATION_TARGET = DataTracker.registerData(AirshipEntity.class, TrackedDataHandlerRegistry.FLOAT);
     public static final TrackedData<Float> MOVEMENT = DataTracker.registerData(AirshipEntity.class, TrackedDataHandlerRegistry.FLOAT);
+
+    private static final Identifier THRUSTER_EMITTER = Identifier.of("monsoon", "thruster");
+
+    private record EmitterSlot(Identifier id, Vec3d offset) {}
+
+    private static final List<EmitterSlot> EMITTER_SLOTS = List.of(
+            new EmitterSlot(THRUSTER_EMITTER, new Vec3d( 3.215, 21.531, -40.555)),
+            new EmitterSlot(THRUSTER_EMITTER, new Vec3d(-3.215, 21.531, -40.555)),
+            new EmitterSlot(THRUSTER_EMITTER, new Vec3d( 6.815, 14.731, -29.555)),
+            new EmitterSlot(THRUSTER_EMITTER, new Vec3d(-6.815, 14.731, -29.555))
+    );
+
+    private final List<ParticleEmitter> thrusterEmitters = new ArrayList<>();
 
     public final AirshipPart section1;
     public final AirshipPart section2;
@@ -63,6 +84,8 @@ public class AirshipEntity extends Entity implements MultipartEntity {
     private boolean pressingUp;
     private double airshipYaw;
     private double airshipPitch;
+
+    private int creationCooldown = 0;
 
     public AirshipEntity(EntityType<?> type, World world) {
         super(type, world);
@@ -151,15 +174,16 @@ public class AirshipEntity extends Entity implements MultipartEntity {
 
             if (this.isLogicalSideForUpdatingMovement()) {
                 this.updateVelocity();
-                if (this.getWorld().isClient && this.getFirstPassenger().equals(MinecraftClient.getInstance().player)) {
+                if (this.getWorld().isClient && this.getFirstPassenger() != null && this.getFirstPassenger().equals(MinecraftClient.getInstance().player)) {
                     this.updateMovement();
                 }
 
                 this.move(MovementType.SELF, this.getVelocity());
                 if (this.getWorld().isClient
+                        && this.getFirstPassenger() != null
                         && this.getFirstPassenger().equals(MinecraftClient.getInstance().player)
-                        && this.dataTracker.get(ROTATION_TARGET) != MathHelper.clamp(this.yawVelocity, -1.0F, 1.0F)
-                        || this.dataTracker.get(MOVEMENT) != MathHelper.clamp(this.getVelocity().horizontalLength(), -1.0F, 1.0F)
+                        && (this.dataTracker.get(ROTATION_TARGET) != MathHelper.clamp(this.yawVelocity, -1.0F, 1.0F)
+                        || this.dataTracker.get(MOVEMENT) != MathHelper.clamp(this.getVelocity().horizontalLength(), -1.0F, 1.0F))
                 ) {
                     AirshipSyncTickPayload payload = new AirshipSyncTickPayload(
                             this.getId(),
@@ -204,6 +228,95 @@ public class AirshipEntity extends Entity implements MultipartEntity {
 
         for (AirshipPart part : this.parts) {
             this.rotatePart(part, -this.getPitch() * (float)Math.PI / 180.0F, -this.getYaw() * (float)Math.PI / 180.0F);
+        }
+
+        if (this.getWorld().isClient) {
+            this.updateThrusters();
+        }
+    }
+
+    private void updateThrusters() {
+        if (!this.getWorld().isClient) return;
+        var client = MinecraftClient.getInstance();
+        if (client.world == null) return;
+
+        if (this.isCrashed()) {
+            if (!this.thrusterEmitters.isEmpty()) {
+                for (ParticleEmitter e : this.thrusterEmitters) e.remove();
+                this.thrusterEmitters.clear();
+            }
+            return;
+        }
+
+        boolean anyRemoved = false;
+        for (ParticleEmitter e : this.thrusterEmitters) {
+            if (e.isRemoved()) { anyRemoved = true; break; }
+        }
+        if (anyRemoved) {
+            for (ParticleEmitter e : this.thrusterEmitters) e.remove();
+            this.thrusterEmitters.clear();
+        }
+
+        float yawRad   = -this.getYaw()   * MathHelper.RADIANS_PER_DEGREE;
+        float pitchRad = -this.getPitch() * MathHelper.RADIANS_PER_DEGREE;
+
+        // Quaternionf uses the opposite pitch sign to Vec3d.rotateX, so negate
+        // pitchRad here. Yaw conventions agree, so yawRad is used as-is.
+        Quaternionf emitterRotation = new Quaternionf()
+                .rotateY(yawRad)
+                .rotateX(-pitchRad);
+
+        if (this.thrusterEmitters.isEmpty()) {
+            if (this.creationCooldown-- > 0) return;
+
+            var renderer = VeilRenderSystem.renderer();
+            if (renderer == null) return;
+            var manager = renderer.getParticleManager();
+            if (manager == null) return;
+            if (manager.getLevel() == null) {
+                this.creationCooldown = 5;
+                return;
+            }
+
+            boolean failed = false;
+            for (EmitterSlot slot : EMITTER_SLOTS) {
+                ParticleEmitter emitter = manager.createEmitter(slot.id());
+                if (emitter == null) {
+                    System.err.println("[Monsoon] createEmitter returned null for " + slot.id());
+                    failed = true;
+                    break;
+                }
+                emitter.setAttachedEntity(this);
+                emitter.setPosition(slot.offset().rotateX(pitchRad).rotateY(yawRad));
+                emitter.setRotation(emitterRotation);
+                manager.addParticleSystem(emitter);
+                this.thrusterEmitters.add(emitter);
+            }
+
+            if (failed) {
+                for (ParticleEmitter e : this.thrusterEmitters) e.remove();
+                this.thrusterEmitters.clear();
+                this.creationCooldown = 20;
+                return;
+            }
+        }
+
+        for (int i = 0; i < this.thrusterEmitters.size() && i < EMITTER_SLOTS.size(); i++) {
+            ParticleEmitter emitter = this.thrusterEmitters.get(i);
+            Vec3d rotatedOffset = EMITTER_SLOTS.get(i).offset().rotateX(pitchRad).rotateY(yawRad);
+            emitter.setPosition(rotatedOffset);
+            emitter.setRotation(emitterRotation);
+        }
+    }
+
+    @Override
+    public void onRemoved() {
+        super.onRemoved();
+        if (this.getWorld().isClient) {
+            for (ParticleEmitter emitter : this.thrusterEmitters) {
+                emitter.remove();
+            }
+            this.thrusterEmitters.clear();
         }
     }
 

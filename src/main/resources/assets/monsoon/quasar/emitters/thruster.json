@@ -1,0 +1,11 @@
+{
+  "count": 20,
+  "emitter_settings": {
+    "shape": "monsoon:thruster",
+    "particle_settings": "monsoon:thruster"
+  },
+  "particle_data": "monsoon:thruster",
+  "max_lifetime": 0,
+  "loop": true,
+  "rate": 1
+}

@@ -1,0 +1,63 @@
+{
+    "modules": [
+        {
+            "strength": -4.0,
+            "module": "veil:gravity"
+        },
+        {
+            "fullbright": true,
+            "module": "veil:lightmap"
+        },
+        {
+            "size": "return (2.0 - (q.agePercent * 2.0))",
+            "module": "veil:size"
+        },
+        {
+            "gradient": {
+                "rgb_points": [
+                    {
+                        "percent": 0.0,
+                        "color": 4372991
+                    },
+                    {
+                        "percent": 0.25,
+                        "color": 9762559
+                    },
+                    {
+                        "percent": 0.31,
+                        "color": 16769366
+                    },
+                    {
+                        "percent": 0.45,
+                        "color": 16742912
+                    },
+                    {
+                        "percent": 0.75,
+                        "color": 15085056
+                    },
+                    {
+                        "percent": 1.0,
+                        "color": 9045767
+                    }
+                ],
+                "alpha_points": [
+                    {
+                        "percent": 0.0,
+                        "alpha": 1.0
+                    },
+                    {
+                        "percent": 0.6,
+                        "alpha": 0.7
+                    },
+                    {
+                        "percent": 1.0,
+                        "alpha": 0.0
+                    }
+                ]
+            },
+            "interpolant": "return q.agePercent",
+            "module": "veil:color"
+        }
+    ],
+    "render_style": "veil:cube"
+}
