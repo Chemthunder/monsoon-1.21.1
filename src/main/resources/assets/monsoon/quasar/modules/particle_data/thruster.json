@@ -24,11 +24,11 @@
                         "color": 9762559
                     },
                     {
-                        "percent": 0.31,
+                        "percent": 0.37,
                         "color": 16769366
                     },
                     {
-                        "percent": 0.45,
+                        "percent": 0.51,
                         "color": 16742912
                     },
                     {
@@ -57,6 +57,14 @@
             },
             "interpolant": "return q.agePercent",
             "module": "veil:color"
+        },
+        {
+            "gradient": {
+                "color": -1
+            },
+            "brightness": 0.1,
+            "radius": 8.0,
+            "module": "veil:light"
         }
     ],
     "render_style": "veil:cube"

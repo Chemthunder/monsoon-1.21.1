@@ -3,6 +3,7 @@ package net.kindling.monsoon.impl.client.event;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.kindling.monsoon.impl.MonsoonClient;
 import net.kindling.monsoon.impl.cca.entity.CurrencyGameComponent;
+import net.kindling.monsoon.impl.cca.entity.PlayerGameComponent;
 import net.kindling.monsoon.impl.index.MonsoonItems;
 import net.kindling.monsoon.impl.util.Easing;
 import net.minecraft.client.MinecraftClient;
@@ -64,7 +65,8 @@ public class CurrencyReadoutEvent implements HudRenderCallback {
     public void onHudRender(DrawContext context, RenderTickCounter tickCounter) {
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
         if (player == null) return;
-        if (!MonsoonClient.isAliveAndInSurvival()) return;
+        PlayerGameComponent component = PlayerGameComponent.KEY.get(player);
+        if (!MonsoonClient.isAliveAndInSurvival() && !component.isSuited()) return;
 
         CurrencyGameComponent comp = CurrencyGameComponent.KEY.get(player);
         int actual = comp.getCurrency();

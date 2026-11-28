@@ -40,89 +40,9 @@ public class AirshipEntityRenderer extends EntityRenderer<AirshipEntity> {
                     vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(this.getTexture(entity))),
                     light,
                     OverlayTexture.DEFAULT_UV,
-                    0xFFFFFF
+                    -1
             );
             matrices.pop();
-
-            if (!entity.isCrashed()) {
-                if (entity.getWorld().isNight()) {
-                    matrices.push();
-                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-                    matrices.scale(3.4F, 3.4F, 3.4F);
-                    this.airshipEntityModel.render(
-                            matrices,
-                            vertexConsumers.getBuffer(RenderLayer.getEyes(Monsoon.id("textures/entity/airship/lights.png"))),
-                            15728640,
-                            OverlayTexture.DEFAULT_UV,
-                            0xFFFFFF
-                    );
-                    matrices.pop();
-
-                    // Cockpit Lights
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(2.68F, 2.7F, -16.07F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.0F, 1.0F, 0.5F, 0.25F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(-2.68F, 2.7F, -16.07F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.0F, 1.0F, 0.5F, 0.25F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(2.68F, 2.7F, -19.19F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.0F, 1.0F, 0.5F, 0.25F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(-2.68F, 2.7F, -19.19F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.0F, 1.0F, 0.5F, 0.25F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-                }
-
-                // Headlights
-                if (entity.getWorld().isNight() || entity.isSpotlight()) {
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(5.04F, 3.685F, -22.62F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.3F, 1.0F, 9.2F, 0.4F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(3.04F, 3.685F, -22.62F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.3F, 1.0F, 11.2F, 0.4F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(-2.94F, 3.685F, -22.62F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.3F, 1.0F, 11.2F, 0.4F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-
-                    matrices.push();
-                    matrices.scale(1.7F, 1.7F, 1.7F);
-                    matrices.translate(-4.94F, 3.685F, -22.62F);
-                    matrices.scale(-1.0F, -1.0F, -1.0F);
-                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-                    this.renderBeam(entity, matrices, vertexConsumers, 0.3F, 1.0F, 9.2F, 0.4F, 0.0F, new Vector3f(255 / 255F, 233 / 255F, 146 / 255F), new Vector3f(255 / 255F, 150 / 255F, 146 / 255F));
-                    matrices.pop();
-                }
-            }
         }
 
         matrices.pop();

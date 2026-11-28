@@ -5,9 +5,9 @@
     "name": "Monsoon",
     "description": "Heavy rains billow above; skies are heavy tonight.",
     "authors": [
+        "☆ eeverest",
         "☆ KindlingCinder",
         "☆ Chemthunder",
-        "☆ eeverest",
         "☆ AcoYT"
     ],
     "contact": {
@@ -44,6 +44,7 @@
     "custom": {
         "cardinal-components": [
             "monsoon:game",
+            "monsoon:tasks",
             "monsoon:player",
             "monsoon:currency"
         ]

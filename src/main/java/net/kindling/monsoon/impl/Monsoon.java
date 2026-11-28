@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.kindling.monsoon.compat.MonsoonConfig;
 import net.kindling.monsoon.impl.index.*;
-import net.kindling.monsoon.impl.module.AccretionDiscModuleRegistration;
 import net.kindling.monsoon.impl.networking.AirshipCollidePayload;
 import net.kindling.monsoon.impl.networking.AirshipSyncRotationPayload;
 import net.kindling.monsoon.impl.networking.AirshipSyncTickPayload;
@@ -20,19 +19,28 @@ public class Monsoon implements ModInitializer {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public void onInitialize() {
-        /* AcornLib */
-        ALib.registerModMenu(MOD_ID, 0xFF233e37);
-        MidnightConfig.init(MOD_ID, MonsoonConfig.class);
+        init();
+        initLibs();
+        initNetworking();
 
-        /* Initialization */
+        LOGGER.info("Monsoons are brewing...");
+    }
+
+    private void init() {
         MonsoonBlockEntities.init();
         MonsoonBlocks.init();
         MonsoonEntities.init();
         MonsoonItemGroups.init();
         MonsoonItems.init();
         MonsoonSoundEvents.init();
+    }
 
-        /* Networking */
+    private void initLibs() {
+        ALib.registerModMenu(MOD_ID, 0xFF233e37);
+        MidnightConfig.init(MOD_ID, MonsoonConfig.class);
+    }
+
+    private void initNetworking() {
         MonsoonNetworking.registerTypes();
         MonsoonNetworking.registerC2SPackets();
 
@@ -42,11 +50,6 @@ public class Monsoon implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(AirshipSyncTickPayload.ID, new AirshipSyncTickPayload.Receiver());
         ServerPlayNetworking.registerGlobalReceiver(AirshipCollidePayload.ID, new AirshipCollidePayload.Receiver());
-
-        /* Events */
-        AccretionDiscModuleRegistration.init();
-
-        LOGGER.info("Monsoons are brewing...");
     }
 
     public static Identifier id(String path) {

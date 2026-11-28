@@ -60,6 +60,10 @@ public class PlayerGameComponent implements AutoSyncedComponent {
         this.sync();
     }
 
+    public void rotateSuited() {
+        this.suited = !this.suited;
+    }
+
     public boolean isDead() {
         return this.dead;
     }
