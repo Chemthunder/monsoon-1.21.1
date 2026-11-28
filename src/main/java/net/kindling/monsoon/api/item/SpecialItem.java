@@ -1,6 +1,10 @@
 package net.kindling.monsoon.api.item;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipData;
+
+import java.util.Optional;
 
 public class SpecialItem extends Item {
     public SpecialItem(Settings settings) {

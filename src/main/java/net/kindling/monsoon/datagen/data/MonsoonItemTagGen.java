@@ -18,6 +18,7 @@ public class MonsoonItemTagGen extends FabricTagProvider.ItemTagProvider {
     public void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
         this.getOrCreateTagBuilder(SPECIAL_ITEMS)
                 .add(MonsoonItems.FLASHLIGHT)
+                .add(MonsoonItems.REPAIR_KIT)
                 .setReplace(false);
 
         this.getOrCreateTagBuilder(RESOURCE_ITEMS).setReplace(false);

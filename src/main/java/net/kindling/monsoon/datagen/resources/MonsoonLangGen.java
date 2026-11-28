@@ -28,6 +28,7 @@ public class MonsoonLangGen extends FabricLanguageProvider {
 
         // Items
         builder.add("tooltip.monsoon.crisp", "An odd metal that's kind of like gold, a great currency!");
+        builder.add("tooltip.monsoon.repair_kit", "A collection of tools you are not qualified to use.\nHere's to hoping you can figure them out!");
 
         builder.add("tooltip.monsoon.pickaxe.fixed", "An old yet trusty tool gathering rocks and minerals. \nIt's age is apparent.");
         //builder.add("tooltip.monsoon.pickaxe.fixed.1", "An old yet trusty tool gathering rocks and minerals.");

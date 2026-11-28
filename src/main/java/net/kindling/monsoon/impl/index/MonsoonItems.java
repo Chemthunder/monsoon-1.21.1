@@ -4,6 +4,7 @@ import net.acoyt.acornlib.api.registrants.ItemRegistrant;
 import net.kindling.monsoon.impl.Monsoon;
 import net.kindling.monsoon.impl.item.CrispItem;
 import net.kindling.monsoon.impl.item.FlashlightItem;
+import net.kindling.monsoon.impl.item.RepairKitItem;
 import net.kindling.monsoon.impl.item.TestItem;
 import net.kindling.monsoon.impl.item.tool.AxeItem;
 import net.kindling.monsoon.impl.item.tool.PickaxeItem;
@@ -21,6 +22,7 @@ public interface MonsoonItems {
     Item PICKAXE = ITEMS.register("pickaxe", PickaxeItem::new, new Item.Settings().maxCount(1));
     Item SHOVEL = ITEMS.register("shovel", ShovelItem::new, new Item.Settings().maxCount(1));
     Item AXE = ITEMS.register("axe", AxeItem::new, new Item.Settings().maxCount(1));
+    Item REPAIR_KIT = ITEMS.register("repair_kit", RepairKitItem::new, new Item.Settings().maxCount(1));
 
     static void init() {
         //

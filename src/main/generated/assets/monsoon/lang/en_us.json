@@ -1,4 +1,5 @@
 {
+  "block.monsoon.big_sign": "Big Sign",
   "block.monsoon.credits_block": "Credits Block",
   "block.monsoon.switch": "Switch",
   "block.monsoon.test_block": "Test Block",
@@ -20,6 +21,7 @@
   "tooltip.monsoon.crisp": "An odd metal that's kind of like gold, a great currency!",
   "tooltip.monsoon.pickaxe.broken": "A... broken tool that used to be great for gathering rocks and minerals, \nit can no longer do so...",
   "tooltip.monsoon.pickaxe.fixed": "An old yet trusty tool gathering rocks and minerals. \nIt's age is apparent.",
+  "tooltip.monsoon.repair_kit": "A collection of tools you are not qualified to use.\nHere's to hoping you can figure them out!",
   "tooltip.monsoon.shovel.broken": "A... broken tool that could have been used for excavating. \nIt can't even be used for nefarious uses at this state.",
   "tooltip.monsoon.shovel.fixed": "An tool used primarily for excavating dirt! \nThat doesn't mean it can't be used for more... nefarious things."
 }

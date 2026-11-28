@@ -11,6 +11,8 @@ base {
 }
 
 repositories {
+    mavenCentral()
+
     // Modrinth
     exclusiveContent {
         forRepository {
@@ -24,26 +26,28 @@ repositories {
         }
     }
 
-    // Mod Menu
+    maven {
+        name = 'BlameJared Maven (CrT / Bookshelf)'
+        url = 'https://maven.blamejared.com'
+    }
+
     maven {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
     }
 
-    // CCA
     maven {
         name = "Ladysnake Mods"
         url = 'https://maven.ladysnake.org/releases'
+        content {
+            includeGroupByRegex "org\\.ladysnake.*"
+            includeGroupByRegex "io\\.github\\.ladysnake.*"
+            includeGroupByRegex "dev\\.onyxstudios.*"
+        }
     }
 
     // MixinSquared
     maven { url "https://maven.bawnorton.com/releases" }
-
-    // Veil
-    maven {
-        name = 'BlameJared Maven (CrT / Bookshelf)'
-        url = 'https://maven.blamejared.com'
-    }
 
     // Appleskin
     maven {
@@ -51,6 +55,7 @@ repositories {
         url "https://maven.ryanliptak.com/"
     }
 }
+
 
 loom {
     accessWidenerPath = file("src/main/resources/monsoon.accesswidener")
