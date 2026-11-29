@@ -1,6 +1,8 @@
 package net.kindling.monsoon.impl.entity;
 
 import foundry.veil.api.client.render.VeilRenderSystem;
+import foundry.veil.api.client.render.light.data.AreaLightData;
+import foundry.veil.api.client.render.light.renderer.LightRenderHandle;
 import foundry.veil.api.quasar.particle.ParticleEmitter;
 import foundry.veil.api.quasar.particle.ParticleSystemManager;
 import net.kindling.monsoon.api.multipart.MultipartEntity;
@@ -22,6 +24,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +34,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AirshipEntity extends Entity implements MultipartEntity {
+    @Nullable
+    private AreaLightData spotlightData;
+    @Nullable
+    private LightRenderHandle<AreaLightData> spotlightHandle;
+    private float spotlightYaw;
+    private float spotlightPitch;
+    private float prevSpotlightYaw;
+    private float prevSpotlightPitch;
+
     public static final TrackedData<Boolean> CRASHED = DataTracker.registerData(AirshipEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Boolean> SPOTLIGHT = DataTracker.registerData(AirshipEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
@@ -232,8 +244,77 @@ public class AirshipEntity extends Entity implements MultipartEntity {
 
         if (this.getWorld().isClient) {
             this.updateThrusters();
+            this.updateClientSpotlight();
         }
     }
+
+    private void updateClientSpotlight() {
+        var lightRenderer = VeilRenderSystem.renderer().getLightRenderer();
+        boolean enabled = this.dataTracker.get(SPOTLIGHT) && !this.isCrashed() && !this.isRemoved();
+
+        if (!enabled) {
+            if (this.spotlightHandle != null) {
+                this.spotlightHandle.free();
+                this.spotlightHandle = null;
+                this.spotlightData = null;
+            }
+            return;
+        }
+
+        if (this.spotlightData == null) {
+            this.spotlightData = new AreaLightData()
+                    .setBrightness(2.5F)
+                    .setColor(0xFFF4D6)
+                    .setDistance(64.0F)
+                    .setAngle((float) Math.toRadians(35.0))
+                    .setSize(0.5, 0.5)
+                    .setInscatteringStrength(1000.0F);
+
+            this.spotlightHandle = lightRenderer.addLight(this.spotlightData);
+            this.spotlightYaw = this.getYaw();
+            this.spotlightPitch = this.getPitch();
+            this.prevSpotlightYaw = this.spotlightYaw;
+            this.prevSpotlightPitch = this.spotlightPitch;
+        }
+
+        this.prevSpotlightYaw = this.spotlightYaw;
+        this.prevSpotlightPitch = this.spotlightPitch;
+
+        Vec3d localMountOffset = new Vec3d(0.0, -1.5, 33.5)
+                .rotateX(-this.getPitch() * MathHelper.RADIANS_PER_DEGREE)
+                .rotateY(-this.getYaw() * MathHelper.RADIANS_PER_DEGREE);
+        Vec3d lightWorldPos = this.getPos().add(localMountOffset);
+        this.spotlightData.getPositionMutable().set(lightWorldPos.x, lightWorldPos.y, lightWorldPos.z);
+
+        float targetYaw = this.getYaw();
+        float targetPitch = this.getPitch();
+
+        Entity driver = this.getFirstPassenger();
+        if (driver instanceof LivingEntity livingDriver) {
+            HitResult hit = livingDriver.raycast(64.0D, 1.0F, false);
+            Vec3d diff = hit.getPos().subtract(lightWorldPos);
+
+            if (diff.lengthSquared() > 1.0E-4) {
+                targetYaw = (float) (MathHelper.atan2(diff.z, diff.x) * MathHelper.DEGREES_PER_RADIAN) - 90.0F;
+                targetPitch = (float) (-(MathHelper.atan2(diff.y, diff.horizontalLength()) * MathHelper.DEGREES_PER_RADIAN));
+            }
+        }
+
+        // Exponential damping (0.12F = heavy/smooth, 0.25F = snappier)
+        float smoothFactor = 0.1F;
+        this.spotlightYaw = MathHelper.lerpAngleDegrees(smoothFactor, this.spotlightYaw, targetYaw);
+        this.spotlightPitch = MathHelper.lerp(smoothFactor, this.spotlightPitch, targetPitch);
+
+        Vec3d dir = Vec3d.fromPolar(this.spotlightPitch, this.spotlightYaw).normalize().negate();
+        float upX = 0.0F;
+        float upY = Math.abs(dir.y) > 0.999 ? 0.0F : 1.0F;
+        float upZ = Math.abs(dir.y) > 0.999 ? 1.0F : 0.0F;
+
+        this.spotlightData.getOrientationMutable()
+                .identity()
+                .lookAlong((float) dir.x, (float) dir.y, (float) dir.z, upX, upY, upZ);
+    }
+
 
     private void updateThrusters() {
         if (!this.getWorld().isClient) return;
@@ -313,6 +394,12 @@ public class AirshipEntity extends Entity implements MultipartEntity {
     public void onRemoved() {
         super.onRemoved();
         if (this.getWorld().isClient) {
+            if (this.spotlightHandle != null) {
+                this.spotlightHandle.free();
+                this.spotlightHandle = null;
+                this.spotlightData = null;
+            }
+
             for (ParticleEmitter emitter : this.thrusterEmitters) {
                 emitter.remove();
             }

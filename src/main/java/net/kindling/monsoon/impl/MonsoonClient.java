@@ -3,10 +3,12 @@ package net.kindling.monsoon.impl;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.platform.VeilEventPlatform;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kindling.monsoon.compat.AppleskinCompat;
@@ -17,20 +19,29 @@ import net.kindling.monsoon.impl.client.event.FlashlightEvents;
 import net.kindling.monsoon.impl.client.event.HeldItemDisplayHudEvent;
 import net.kindling.monsoon.impl.client.info.BlockInfoOverlay;
 import net.kindling.monsoon.impl.client.info.provider.BigSignInfoProvider;
+import net.kindling.monsoon.impl.client.screen.InternetRequiredScreen;
 import net.kindling.monsoon.impl.event.KeyInputHandler;
 import net.kindling.monsoon.impl.game.util.GameUtils;
 import net.kindling.monsoon.impl.index.*;
 import net.kindling.monsoon.impl.index.client.MonsoonModelLayers;
 import net.kindling.monsoon.impl.networking.AirshipSyncRotationPayload;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
 import squeek.appleskin.api.event.HUDOverlayEvent;
 
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
+
 public class MonsoonClient implements ClientModInitializer {
     public static final MonsoonAudioEngine AUDIO_ENGINE = new MonsoonAudioEngine();
+
+    private static boolean hasShownInternetScreen = false;
 
     public void onInitializeClient() {
         init();
@@ -63,6 +74,13 @@ public class MonsoonClient implements ClientModInitializer {
     }
 
     private void initEvents() {
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!hasShownInternetScreen && !netIsAvalible() && screen instanceof TitleScreen) {
+                hasShownInternetScreen = true;
+                client.setScreen(new InternetRequiredScreen());
+            }
+        });
+
         HudRenderCallback.EVENT.register(new HeldItemDisplayHudEvent());
         HudRenderCallback.EVENT.register(new CurrencyReadoutEvent());
 
@@ -72,16 +90,6 @@ public class MonsoonClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register(new AudioEngineEvents.Join());
         ClientPlayConnectionEvents.DISCONNECT.register(new AudioEngineEvents.Disconnect());
         ClientTickEvents.END_CLIENT_TICK.register(new AudioEngineEvents.Tick());
-
-        UseItemCallback.EVENT.register((player, world, hand) -> {
-            if (player.getMainHandStack().isOf(Items.STICK) && world.isClient) {
-                Vec3d spawnPos = player.getPos();
-                Identifier particleId = Identifier.of("monsoon", "emitters/black_hole.json");
-                spawnParticle(spawnPos, particleId);
-                return TypedActionResult.success(player.getMainHandStack());
-            }
-            return TypedActionResult.pass(player.getMainHandStack());
-        });
 
         KeyInputHandler.register();
     }
@@ -102,12 +110,17 @@ public class MonsoonClient implements ClientModInitializer {
         return GameUtils.isAliveAndInSurvival(MinecraftClient.getInstance().player);
     }
 
-    public static void spawnParticle(Vec3d position, Identifier id) {
+    private static boolean netIsAvalible() {
         try {
-            var manager = VeilRenderSystem.renderer().getParticleManager();
-            var emitter = manager.createEmitter(id);
-            emitter.setPosition(position);
-            manager.addParticleSystem(emitter);
-        } catch (Exception ignored) {}
+            final URL url = new URL("http://api.mojang.com");
+            final URLConnection conn = url.openConnection();
+            conn.connect();
+            conn.getInputStream().close();
+            return true;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException();
+        } catch (IOException e) {
+            return false;
+        }
     }
 }
