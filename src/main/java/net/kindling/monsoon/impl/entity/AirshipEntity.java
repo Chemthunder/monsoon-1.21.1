@@ -35,10 +35,10 @@ import java.util.List;
 
 public class AirshipEntity extends Entity implements MultipartEntity {
     private static final List<Vec3d> SPOTLIGHT_OFFSETS = List.of(
-            new Vec3d( 1.5, 5, 37.5),  // Front Right
-            new Vec3d(-1.5, 5, 37.5),  // Front Left
-            new Vec3d( 7.5, 5, 37.5),  // Mid Right
-            new Vec3d(-7.5, 5, 37.5)   // Mid Left
+            new Vec3d( 5, 6, 39),
+            new Vec3d(-5, 6, 39),
+            new Vec3d( 8.5, 6, 39),
+            new Vec3d(-8.5, 6, 39)
     );
 
     private static class SpotlightInstance {
@@ -689,4 +689,5 @@ public class AirshipEntity extends Entity implements MultipartEntity {
     public boolean isSpotlight() {
         return this.dataTracker.get(SPOTLIGHT);
     }
+
 }

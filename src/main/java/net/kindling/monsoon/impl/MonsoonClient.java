@@ -17,6 +17,7 @@ import net.kindling.monsoon.impl.client.event.AudioEngineEvents;
 import net.kindling.monsoon.impl.client.event.CurrencyReadoutEvent;
 import net.kindling.monsoon.impl.client.event.FlashlightEvents;
 import net.kindling.monsoon.impl.client.event.HeldItemDisplayHudEvent;
+import net.kindling.monsoon.impl.client.hud.VoiceMessageHud;
 import net.kindling.monsoon.impl.client.info.BlockInfoOverlay;
 import net.kindling.monsoon.impl.client.info.provider.BigSignInfoProvider;
 import net.kindling.monsoon.impl.client.screen.InternetRequiredScreen;
@@ -48,6 +49,7 @@ public class MonsoonClient implements ClientModInitializer {
         initBlockInfo();
         initNetworking();
         initEvents();
+        initVoiceMessages();
 
         Compat.appleskin();
     }
@@ -81,6 +83,7 @@ public class MonsoonClient implements ClientModInitializer {
             }
         });
 
+        HudRenderCallback.EVENT.register(new VoiceMessageHud());
         HudRenderCallback.EVENT.register(new HeldItemDisplayHudEvent());
         HudRenderCallback.EVENT.register(new CurrencyReadoutEvent());
 
@@ -92,6 +95,10 @@ public class MonsoonClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(new AudioEngineEvents.Tick());
 
         KeyInputHandler.register();
+    }
+
+    private void initVoiceMessages() {
+        VoiceMessageHud.MANAGER.registerAudio("intro", "monsoon", "voice.mission_control.intro");
     }
 
     private class Compat {

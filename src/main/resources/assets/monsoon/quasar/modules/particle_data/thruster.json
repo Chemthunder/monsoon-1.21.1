@@ -65,6 +65,34 @@
             "brightness": 0.1,
             "radius": 8.0,
             "module": "veil:light"
+        },
+        {
+            "gradient": {
+                "rgb_points": [
+                    {
+                        "percent": 0.0,
+                        "color": 5493218
+                    },
+                    {
+                        "percent": 0.75,
+                        "color": 16566820
+                    },
+                    {
+                        "percent": 1.0,
+                        "color": 14567424
+                    }
+                ],
+                "alpha_points": [
+                    {
+                        "percent": 0.0,
+                        "alpha": 1.0
+                    }
+                ]
+            },
+            "brightness": 1.0,
+            "radius": 3.0,
+            "interpolant": "return q.agePercent",
+            "module": "veil:light"
         }
     ],
     "render_style": "veil:cube"

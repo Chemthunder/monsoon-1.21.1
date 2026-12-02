@@ -1,5 +1,6 @@
 package net.kindling.monsoon.impl.item;
 
+import net.kindling.monsoon.impl.client.hud.VoiceMessageHud;
 import net.kindling.monsoon.impl.game.Game;
 import net.kindling.monsoon.impl.game.GameClient;
 import net.kindling.monsoon.impl.index.MonsoonFog;
@@ -21,37 +22,9 @@ public class TestItem extends Item {
 
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (user.getOffHandStack().isOf(this)) {
-            String string;
-
-            if (!Game.isActive(world)) {
-                if (world.isClient && world instanceof ClientWorld clientWorld) {
-                    GameClient.startGame(clientWorld);
-                } else {
-                    Game.startGame(world);
-                }
-
-                string = "started";
-
-            } else {
-                if (world.isClient && world instanceof ClientWorld clientWorld) {
-                    GameClient.endGame(clientWorld);
-                }
-
-                Game.endGame(world);
-                string = "stopped";
-            }
-
-            user.sendMessage(Text.literal("Game has been: " + string), true);
-            user.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 1, 1);
-        } else {
-            MonsoonFog.getFog()
-                    .setFogStart(20.0F)
-                    .setFogEnd(75.0F)
-                    .setFogThickness(0.9F)
-                    .setHeightFalloff(0.0F)
-                    .setChaos(0.1F)
-                    .setFogColor(0F, 0F, 0F);
+        if (world.isClient) {
+            VoiceMessageHud.MANAGER.playMessage("intro", Text.literal("Mission Control"));
+            System.out.println("used");
         }
 
         return super.use(world, user, hand);

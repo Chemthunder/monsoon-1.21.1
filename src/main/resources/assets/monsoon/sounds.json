@@ -1,4 +1,11 @@
 {
+    "voice.mission_control.intro": {
+        "sounds": [
+            {
+                "name": "monsoon:voice/mission_control/intro"
+            }
+        ]
+    },
     "block.switch": {
         "sounds": [
             "monsoon:block/switch"
