@@ -1,4 +1,4 @@
-package net.kindling.monsoon.impl.client.hud;
+package net.kindling.monsoon.impl.client.event;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;

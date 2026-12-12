@@ -1,15 +1,12 @@
 package net.kindling.monsoon.impl;
 
-import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.platform.VeilEventPlatform;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kindling.monsoon.compat.AppleskinCompat;
 import net.kindling.monsoon.impl.client.audio.MonsoonAudioEngine;
@@ -17,7 +14,7 @@ import net.kindling.monsoon.impl.client.event.AudioEngineEvents;
 import net.kindling.monsoon.impl.client.event.CurrencyReadoutEvent;
 import net.kindling.monsoon.impl.client.event.FlashlightEvents;
 import net.kindling.monsoon.impl.client.event.HeldItemDisplayHudEvent;
-import net.kindling.monsoon.impl.client.hud.VoiceMessageHud;
+import net.kindling.monsoon.impl.client.event.VoiceMessageHud;
 import net.kindling.monsoon.impl.client.info.BlockInfoOverlay;
 import net.kindling.monsoon.impl.client.info.provider.BigSignInfoProvider;
 import net.kindling.monsoon.impl.client.screen.InternetRequiredScreen;
@@ -28,10 +25,6 @@ import net.kindling.monsoon.impl.index.client.MonsoonModelLayers;
 import net.kindling.monsoon.impl.networking.AirshipSyncRotationPayload;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.item.Items;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Vec3d;
 import squeek.appleskin.api.event.HUDOverlayEvent;
 
 import java.io.IOException;

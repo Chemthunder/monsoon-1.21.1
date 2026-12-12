@@ -2,19 +2,29 @@ package net.kindling.monsoon.impl.item;
 
 import com.nitron.nitrogen.util.interfaces.ColorableItem;
 import net.kindling.monsoon.api.item.SpecialItem;
+import net.kindling.monsoon.impl.entity.DamagedPartEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.ClickType;
+import net.minecraft.util.Hand;
 
 import java.util.List;
 
 public class RepairKitItem extends SpecialItem implements ColorableItem {
     public RepairKitItem(Settings settings) {
         super(settings);
+    }
+
+    @Override
+    public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
+        return super.useOnEntity(stack, user, entity, hand);
     }
 
     public Text getName(ItemStack stack) {
@@ -43,4 +53,5 @@ public class RepairKitItem extends SpecialItem implements ColorableItem {
     public int backgroundColor(ItemStack itemStack) {
         return 0xF00f0401;
     }
+
 }
