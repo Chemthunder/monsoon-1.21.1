@@ -1,6 +1,7 @@
 package net.kindling.monsoon.impl;
 
 import com.mojang.logging.LogUtils;
+import dev.ryanhcode.sable.command.SableCommand;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.acoyt.acornlib.api.ALib;
 import net.fabricmc.api.ModInitializer;
@@ -56,5 +57,4 @@ public class Monsoon implements ModInitializer {
     public static Identifier id(String path) {
         return Identifier.of(MOD_ID, path);
     }
-
 }

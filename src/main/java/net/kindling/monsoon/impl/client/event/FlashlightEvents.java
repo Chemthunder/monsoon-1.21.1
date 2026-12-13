@@ -44,6 +44,7 @@ public class FlashlightEvents {
                                 flashLight.setDistance(75.0F);
                                 flashLight.setAngle(0.7F);
                                 flashLight.setSize(0.7F, 0.7F);
+                                flashLight.setOcclusionEnabled(true);
                                 flashLight.getPosition().set(cameraPosVec.getX(), cameraPosVec.getY(), cameraPosVec.getZ());
                                 flashLight.getOrientation().identity().rotateXYZ((float)(-Math.toRadians(player.getPitch(partialTicks))), (float)(Math.toRadians(player.getYaw(partialTicks))), 0.0F);
                                 player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.5F, 1.0F);

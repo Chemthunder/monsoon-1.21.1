@@ -26,6 +26,19 @@ repositories {
         }
     }
 
+    exclusiveContent { // Sable
+        forRepository {
+            maven {
+                url = "https://maven.ryanhcode.dev/releases"
+                name = "RyanHCode Maven"
+            }
+        }
+        filter {
+            includeGroup("dev.ryanhcode.sable")
+            includeGroup("dev.ryanhcode.sable-companion")
+        }
+    }
+
     maven {
         name = 'BlameJared Maven (CrT / Bookshelf)'
         url = 'https://maven.blamejared.com'
@@ -34,6 +47,11 @@ repositories {
     maven {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
+    }
+
+    maven {
+        name = "Fuzs Mod Resources"
+        url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
     }
 
     maven {
@@ -109,6 +127,10 @@ dependencies {
     modCompileOnly("squeek.appleskin:appleskin-fabric:${project.appleskin_version}:api") {
         transitive = false
     }
+
+    // sable
+    modImplementation("dev.ryanhcode.sable:sable-fabric-${project.minecraft_version}:${project.sable_version}")
+    include(modImplementation("dev.ryanhcode.sable-companion:sable-companion-fabric-1.21.1:${project.sable_companion_version}"))
 }
 
 processResources {
