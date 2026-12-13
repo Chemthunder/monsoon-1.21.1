@@ -16,16 +16,12 @@ import static net.kindling.monsoon.impl.Monsoon.id;
 
 public class GameClient {
     public static void startGame(ClientWorld world) {
-        enableShader("custom_fog");
-        enableShader("curvature");
         enableRain();
 
         ifDev(() -> Monsoon.LOGGER.info("Game has been initialized [CLIENT]"));
     }
 
     public static void endGame(ClientWorld world) {
-        disableShader("custom_fog");
-        disableShader("curvature");
         disableRain();
 
         MonsoonFog.renderer.resetFog();

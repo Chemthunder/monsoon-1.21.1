@@ -6,7 +6,7 @@ public enum GameDifficulties implements StringIdentifiable {
     DRIZZLE("drizzle"), // easy
     DOWNPOUR("downpour"), // medium
     MONSOON("monsoon"), // hard
-    TYPOON("typoon"); // secret
+    TYPHOON("typhoon"); // secret
 
     private final String id;
 
