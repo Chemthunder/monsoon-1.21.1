@@ -1,9 +1,11 @@
 package net.kindling.monsoon.impl.index;
 
+import com.sun.jna.platform.win32.WinUser;
 import net.acoyt.acornlib.api.registrants.BlockRegistrant;
 import net.kindling.monsoon.impl.Monsoon;
 import net.kindling.monsoon.impl.block.BigSignBlock;
 import net.kindling.monsoon.impl.block.CreditsBlock;
+import net.kindling.monsoon.impl.block.HelmSeatBlock;
 import net.kindling.monsoon.impl.block.SwitchBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -19,12 +21,9 @@ public interface MonsoonBlocks {
     Block CREDITS_BLOCK = BLOCKS.registerWithItem("credits_block", CreditsBlock::new, AbstractBlock.Settings.copy(Blocks.BEDROCK).sounds(BlockSoundGroup.INTENTIONALLY_EMPTY).noBlockBreakParticles());
 
     Block BIG_SIGN = BLOCKS.registerWithItem("big_sign", BigSignBlock::new, AbstractBlock.Settings.copy(Blocks.GRAY_CONCRETE).noBlockBreakParticles());
+    Block HELM_SEAT = BLOCKS.registerWithItem("helm_seat", HelmSeatBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_STAIRS));
 
-    static void init() {
-        //
-    }
+    static void init() {}
 
-    static void clientInit() {
-        //
-    }
+    static void clientInit() {}
 }

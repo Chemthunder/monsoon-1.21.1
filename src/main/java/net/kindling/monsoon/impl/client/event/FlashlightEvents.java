@@ -48,7 +48,7 @@ public class FlashlightEvents {
 
             if (stage == Stage.AFTER_SKY) {
                 float partialTicks = deltaTracker.getTickDelta(false);
-                float dt = Math.min(deltaTracker.getLastFrameDuration(), 0.05F); // Clamp dt to prevent lag-spike snaps
+                float dt = Math.min(deltaTracker.getLastFrameDuration(), 0.05F);
 
                 for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
                     if (player == null) continue;
