@@ -5,6 +5,7 @@ import net.minecraft.client.render.entity.animation.Transformation;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector3f;
 
+@Deprecated
 @SuppressWarnings("unused")
 public class Interpolations {
 
