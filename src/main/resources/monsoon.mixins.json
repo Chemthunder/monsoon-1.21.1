@@ -4,17 +4,20 @@
   "plugin": "net.kindling.monsoon.impl.util.MonsoonMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "HungerManagerMixin",
-    "ItemMixin",
-    "PlayerEntityMixin",
-    "access.ItemComponentAccessor"
+      "HungerManagerMixin",
+      "ItemMixin",
+      "PlayerEntityMixin",
+      "access.ItemComponentAccessor",
+      "access.LivingEntityAccessor"
   ],
-  "client": [
-    "client.BackgroundRendererMixin",
-    "client.DimensionEffectsMixin",
-    "client.InGameHudMixin",
-    "client.WorldRendererMixin"
-  ],
+    "client": [
+        "client.BackgroundRendererMixin",
+        "client.DimensionEffectsMixin",
+        "client.InGameHudMixin",
+        "client.WorldRendererMixin",
+        "client.CameraMixin",
+        "client.EntityLookMixin"
+    ],
   "injectors": {
     "defaultRequire": 1
   }

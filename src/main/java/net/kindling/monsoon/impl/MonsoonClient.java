@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kindling.monsoon.compat.AppleskinCompat;
+import net.kindling.monsoon.impl.client.flight.ShipController;
 import net.kindling.monsoon.impl.client.audio.MonsoonAudioEngine;
 import net.kindling.monsoon.impl.client.event.AudioEngineEvents;
 import net.kindling.monsoon.impl.client.event.CurrencyReadoutEvent;
@@ -43,6 +44,8 @@ public class MonsoonClient implements ClientModInitializer {
         initNetworking();
         initEvents();
         initVoiceMessages();
+
+        ShipController.init();
 
         Compat.appleskin();
     }

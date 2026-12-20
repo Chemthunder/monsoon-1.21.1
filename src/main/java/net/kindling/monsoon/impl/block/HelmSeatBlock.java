@@ -1,30 +1,62 @@
 package net.kindling.monsoon.impl.block;
 
+import com.mojang.serialization.MapCodec;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.SableCompanion;
+import dev.ryanhcode.sable.companion.SubLevelAccess;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.kindling.monsoon.impl.entity.SeatEntity;
 import net.kindling.monsoon.impl.index.MonsoonEntities;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import java.util.*;
 
-public class HelmSeatBlock extends Block {
+public class HelmSeatBlock extends HorizontalFacingBlock {
+    public static final MapCodec<HelmSeatBlock> CODEC = createCodec(HelmSeatBlock::new);
     private static final int MAX_BLOCKS = 2048;
 
     public HelmSeatBlock(Settings settings) {
         super(settings);
+        setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    }
+
+    public static Vec3d toWorldPos(World world, BlockPos plotPos, double yOffset) {
+        Vec3d pos = new Vec3d(plotPos.getX() + 0.5, plotPos.getY() + yOffset, plotPos.getZ() + 0.5);
+        SubLevelAccess subLevel = SableCompanion.INSTANCE.getContaining(world, plotPos);
+        if (subLevel != null) {
+            return subLevel.logicalPose().transformPosition(pos);
+        }
+        return pos;
     }
 
     @Override
@@ -33,29 +65,43 @@ public class HelmSeatBlock extends Block {
             return ActionResult.SUCCESS;
         }
 
-        List<SeatEntity> existingSeats = world.getEntitiesByClass(SeatEntity.class, new Box(pos), entity -> true);
+        Vec3d worldCenter = toWorldPos(world, pos, 0.1);
+
+        List<SeatEntity> existingSeats = world.getEntitiesByClass(
+                SeatEntity.class,
+                Box.of(worldCenter, 0.8, 0.8, 0.8),
+                entity -> true
+        );
         if (!existingSeats.isEmpty()) {
             return ActionResult.PASS;
         }
 
-        SeatEntity seat = new SeatEntity(MonsoonEntities.SEAT, world);
-        seat.setPosition(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5);
-        world.spawnEntity(seat);
-        player.startRiding(seat);
+        BlockPos seatAnchorPos = pos;
 
         if (!SableCompanion.INSTANCE.isInPlotGrid(world, pos) && world instanceof ServerWorld serverWorld) {
             Set<BlockPos> blocks = gatherBlocks(serverWorld, pos, MAX_BLOCKS);
 
             if (blocks.isEmpty()) {
                 player.sendMessage(Text.literal("Structure too large or invalid to assemble!"), true);
-            } else {
-                BoundingBox3i bounds = computeBounds(blocks);
-                ServerSubLevel subLevel = SubLevelAssemblyHelper.assembleBlocks(serverWorld, pos, blocks, bounds);
-                if (subLevel == null) {
-                    player.sendMessage(Text.literal("Failed to assemble sub-level!"), true);
-                }
+                return ActionResult.FAIL;
             }
+
+            BoundingBox3i bounds = computeBounds(blocks);
+            ServerSubLevel subLevel = SubLevelAssemblyHelper.assembleBlocks(serverWorld, pos, blocks, bounds);
+            if (subLevel == null) {
+                player.sendMessage(Text.literal("Failed to assemble sub-level!"), true);
+                return ActionResult.FAIL;
+            }
+
+            seatAnchorPos = subLevel.getPlot().getCenterBlock();
+            worldCenter = toWorldPos(world, seatAnchorPos, 0.1);
         }
+
+        SeatEntity seat = new SeatEntity(MonsoonEntities.SEAT, world);
+        seat.setAnchorPos(seatAnchorPos);
+        seat.setPosition(worldCenter.x, worldCenter.y, worldCenter.z);
+        world.spawnEntity(seat);
+        player.startRiding(seat);
 
         return ActionResult.CONSUME;
     }

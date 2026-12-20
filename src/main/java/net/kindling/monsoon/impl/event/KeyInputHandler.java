@@ -20,9 +20,8 @@ public class KeyInputHandler {
     public static KeyBinding flashlightKey;
     public static KeyBinding infoKey;
 
-    // Global variable to track the last time the key was pressed
-    private static long lastToggleTime = 0;  // Time of last toggle in milliseconds
-    private static final long COOLDOWN_TIME = 500;  // Cooldown time in milliseconds (500 ms = 0.5 seconds)
+    private static long lastToggleTime = 0;
+    private static final long COOLDOWN_TIME = 500;
 
     public static void registerKeyInputs() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
