@@ -1,6 +1,6 @@
 package net.kindling.monsoon.compat;
 
-import net.kindling.monsoon.impl.game.util.GameUtils;
+import net.kindling.monsoon.game.util.GameUtils;
 import net.minecraft.client.MinecraftClient;
 import squeek.appleskin.api.event.HUDOverlayEvent;
 import squeek.appleskin.api.handler.EventHandler;

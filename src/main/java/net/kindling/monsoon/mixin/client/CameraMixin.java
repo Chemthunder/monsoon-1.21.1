@@ -2,7 +2,7 @@ package net.kindling.monsoon.mixin.client;
 
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
-import net.kindling.monsoon.impl.entity.SeatEntity;
+import net.kindling.monsoon.entity.SeatEntity;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;

@@ -1,6 +1,6 @@
 package net.kindling.monsoon.mixin.client;
 
-import net.kindling.monsoon.impl.game.util.GameUtils;
+import net.kindling.monsoon.game.util.GameUtils;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.util.math.Vec3d;

@@ -3,10 +3,10 @@ package net.kindling.monsoon.datagen.resources;
 import net.acoyt.acornlib.impl.AcornLib;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
-import net.kindling.monsoon.impl.event.KeyInputHandler;
-import net.kindling.monsoon.impl.index.MonsoonBlocks;
-import net.kindling.monsoon.impl.index.MonsoonItems;
-import net.kindling.monsoon.impl.index.MonsoonSoundEvents;
+import net.kindling.monsoon.event.KeyInputHandler;
+import net.kindling.monsoon.index.MonsoonBlocks;
+import net.kindling.monsoon.index.MonsoonItems;
+import net.kindling.monsoon.index.MonsoonSoundEvents;
 import net.minecraft.registry.RegistryWrapper;
 import org.jetbrains.annotations.Nullable;
 

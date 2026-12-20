@@ -1,0 +1,129 @@
+package net.kindling.monsoon;
+
+import foundry.veil.platform.VeilEventPlatform;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.kindling.monsoon.compat.AppleskinCompat;
+import net.kindling.monsoon.client.flight.ShipController;
+import net.kindling.monsoon.client.audio.MonsoonAudioEngine;
+import net.kindling.monsoon.client.event.AudioEngineEvents;
+import net.kindling.monsoon.client.event.CurrencyReadoutEvent;
+import net.kindling.monsoon.client.event.FlashlightEvents;
+import net.kindling.monsoon.client.event.HeldItemDisplayHudEvent;
+import net.kindling.monsoon.client.event.VoiceMessageHud;
+import net.kindling.monsoon.client.info.BlockInfoOverlay;
+import net.kindling.monsoon.client.info.provider.BigSignInfoProvider;
+import net.kindling.monsoon.client.screen.InternetRequiredScreen;
+import net.kindling.monsoon.event.KeyInputHandler;
+import net.kindling.monsoon.game.util.GameUtils;
+import net.kindling.monsoon.index.*;
+import net.kindling.monsoon.index.client.MonsoonModelLayers;
+import net.kindling.monsoon.networking.AirshipSyncRotationPayload;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import squeek.appleskin.api.event.HUDOverlayEvent;
+
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
+
+public class MonsoonClient implements ClientModInitializer {
+    public static final MonsoonAudioEngine AUDIO_ENGINE = new MonsoonAudioEngine();
+
+    private static boolean hasShownInternetScreen = false;
+
+    public void onInitializeClient() {
+        init();
+        initBlockInfo();
+        initNetworking();
+        initEvents();
+        initVoiceMessages();
+
+        ShipController.init();
+
+        Compat.appleskin();
+    }
+
+    private void init() {
+        MonsoonBlockEntities.clientInit();
+        MonsoonBlocks.clientInit();
+        MonsoonEntities.clientInit();
+        MonsoonFog.init();
+        BlockInfoOverlay.init();
+
+        MonsoonModelLayers.init();
+    }
+
+    private void initBlockInfo() {
+        BlockInfoOverlay.registerProvider(new BigSignInfoProvider());
+    }
+
+    private void initNetworking() {
+        MonsoonNetworking.registerS2CPackets();
+        MonsoonNetworking.registerC2SPackets();
+
+        ClientPlayNetworking.registerGlobalReceiver(AirshipSyncRotationPayload.ID, new AirshipSyncRotationPayload.Receiver());
+    }
+
+    private void initEvents() {
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!hasShownInternetScreen && !netIsAvalible() && screen instanceof TitleScreen) {
+                hasShownInternetScreen = true;
+                client.setScreen(new InternetRequiredScreen());
+            }
+        });
+
+        HudRenderCallback.EVENT.register(new VoiceMessageHud());
+        HudRenderCallback.EVENT.register(new HeldItemDisplayHudEvent());
+        HudRenderCallback.EVENT.register(new CurrencyReadoutEvent());
+
+        ClientPlayConnectionEvents.DISCONNECT.register(new FlashlightEvents.Disconnect());
+        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(new FlashlightEvents.Render());
+
+        ClientPlayConnectionEvents.JOIN.register(new AudioEngineEvents.Join());
+        ClientPlayConnectionEvents.DISCONNECT.register(new AudioEngineEvents.Disconnect());
+        ClientTickEvents.END_CLIENT_TICK.register(new AudioEngineEvents.Tick());
+
+        KeyInputHandler.register();
+    }
+
+    private void initVoiceMessages() {
+        VoiceMessageHud.MANAGER.registerAudio("intro", "monsoon", "voice.mission_control.intro");
+    }
+
+    private class Compat {
+        protected static void appleskin() {
+            if (FabricLoader.getInstance().isModLoaded("appleskin")) {
+                HUDOverlayEvent.Exhaustion.EVENT.register(new AppleskinCompat.Exhaustion());
+                HUDOverlayEvent.Saturation.EVENT.register(new AppleskinCompat.Saturation());
+                HUDOverlayEvent.HungerRestored.EVENT.register(new AppleskinCompat.HungerRestored());
+                HUDOverlayEvent.HealthRestored.EVENT.register(new AppleskinCompat.HealthRestored());
+            }
+        }
+    }
+
+    public static boolean isAliveAndInSurvival() {
+        if (MinecraftClient.getInstance().player == null) return false;
+        return GameUtils.isAliveAndInSurvival(MinecraftClient.getInstance().player);
+    }
+
+    private static boolean netIsAvalible() {
+        try {
+            final URL url = new URL("http://api.mojang.com");
+            final URLConnection conn = url.openConnection();
+            conn.connect();
+            conn.getInputStream().close();
+            return true;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException();
+        } catch (IOException e) {
+            return false;
+        }
+    }
+}

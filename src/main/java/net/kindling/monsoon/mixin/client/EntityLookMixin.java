@@ -1,8 +1,7 @@
 package net.kindling.monsoon.mixin.client;
 
-import io.netty.util.internal.SuppressJava6Requirement;
-import net.kindling.monsoon.impl.client.flight.ShipController;
-import net.kindling.monsoon.impl.entity.SeatEntity;
+import net.kindling.monsoon.client.flight.ShipController;
+import net.kindling.monsoon.entity.SeatEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

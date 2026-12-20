@@ -6,7 +6,7 @@ import net.minecraft.data.client.BlockStateModelGenerator;
 import net.minecraft.data.client.ItemModelGenerator;
 import net.minecraft.data.client.Models;
 
-import static net.kindling.monsoon.impl.index.MonsoonItems.*;
+import static net.kindling.monsoon.index.MonsoonItems.*;
 
 public class MonsoonModelGen extends FabricModelProvider {
     public MonsoonModelGen(FabricDataOutput output) {

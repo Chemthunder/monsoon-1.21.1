@@ -1,7 +1,7 @@
 package net.kindling.monsoon.mixin.inventory;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.kindling.monsoon.impl.MonsoonClient;
+import net.kindling.monsoon.MonsoonClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;

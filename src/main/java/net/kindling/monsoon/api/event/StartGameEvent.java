@@ -2,7 +2,7 @@ package net.kindling.monsoon.api.event;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.kindling.monsoon.impl.cca.world.WorldGameComponent;
+import net.kindling.monsoon.cca.world.WorldGameComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 

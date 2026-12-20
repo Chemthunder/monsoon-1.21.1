@@ -2,7 +2,7 @@ package net.kindling.monsoon.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
-import net.kindling.monsoon.impl.Monsoon;
+import net.kindling.monsoon.Monsoon;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 

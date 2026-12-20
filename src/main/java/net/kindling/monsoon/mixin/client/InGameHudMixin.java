@@ -1,11 +1,10 @@
 package net.kindling.monsoon.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.kindling.monsoon.impl.Monsoon;
-import net.kindling.monsoon.impl.MonsoonClient;
-import net.kindling.monsoon.impl.game.util.GameUtils;
+import net.kindling.monsoon.Monsoon;
+import net.kindling.monsoon.MonsoonClient;
+import net.kindling.monsoon.game.util.GameUtils;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
